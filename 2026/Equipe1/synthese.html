@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Synthèse - EscapeBox</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a3b);
+            color: #f0f0f0;
+            text-align: center;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Les engrenages appartenaient à l'ancien thème : on conserve le HTML,
+           mais ils sont masqués pour reprendre fidèlement le style d'index.html. */
+        .gear {
+            display: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: #f0f0f0;
+            text-shadow: 0 0 10px #ff9900;
+            margin: 0 0 1rem;
+        }
+
+        .header .sub {
+            color: #aaa;
+            font-size: 1rem;
+        }
+
+        .note {
+            background: #2c2c3e;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-left: 5px solid #ff9800;
+            color: #f0f0f0;
+            line-height: 1.6;
+        }
+
+        .note .highlight {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .note .big-icon {
+            display: block;
+            font-size: 3rem;
+            margin: 0.5rem auto 1rem;
+        }
+
+        .note p {
+            margin: 0.8rem 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            background: #2c2c3e;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #444458;
+            vertical-align: top;
+        }
+
+        th {
+            background: #232334;
+            color: #ff9800;
+            font-weight: 700;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        td {
+            background: #2c2c3e;
+            color: #e5e5e5;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tbody tr:hover td {
+            background: #343448;
+        }
+
+        .atelier-num {
+            font-weight: bold;
+            color: #4caf50;
+            white-space: nowrap;
+        }
+
+        .col-indice {
+            color: #ffc266;
+        }
+
+        .col-explication {
+            color: #8fc7ff;
+        }
+
+        .col-reponse {
+            color: #d7e8c8;
+        }
+
+        .btn-retour {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 10px 25px;
+            background: #ff9800;
+            color: #1e1e2f;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-retour:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            padding: 1rem;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .footer .ornament {
+            color: #ff9800;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .note {
+                padding: 1.5rem;
+                border-radius: 15px;
+            }
+
+            table {
+                font-size: 0.82rem;
+                min-width: 680px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .note {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Premier container : message introductif -->
+<div class="container">
+    <span class="gear gear-1">⚙</span>
+    <span class="gear gear-2">⚙</span>
+    <span class="gear gear-3">⚙</span>
+    <span class="gear gear-4">⚙</span>
+
+    <div class="header">
+        <h1>📜 Synthèse des Ateliers</h1>
+    </div>
+
+    <div class="note">
+
+        <p><span class="highlight">La succession des ateliers</span> vous a permis de percer l'énigme.</p>
+        <span class="big-icon"></span>
+        <p><span class="highlight">Sans ChatGPT, vous y seriez arrivés ?</span></p>
+        <p style="margin-top: 1.2rem; border-top: 1px solid #3a2f25; padding-top: 1.2rem;">
+            Quoi qu'il en soit, il s'agit bien de <span class="highlight">Léonard de Vinci</span>.
+        </p>
+        <p>
+            Son génie ne tient pas uniquement à ses œuvres magistrales, mais à sa manière si singulière d'observer le monde — avec l'exactitude d'un horloger et la sensibilité d'un poète.
+        </p>
+        <p>
+            Chaque esquisse, chaque annotation inversée dans ses carnets devient une clé pour déchiffrer les mystères de la nature.
+        </p>
+        <p>
+            Cette soif de connaissance insatiable fait de lui bien davantage qu'un artiste,</p><p>un <span class="highlight">explorateur de l'invisible</span>.
+        </p>
+    </div>
+</div>
+
+<!-- Deuxième container : tableau des indices -->
+<div class="container">
+    <span class="gear gear-1">⚙</span>
+    <span class="gear gear-2">⚙</span>
+    <span class="gear gear-3">⚙</span>
+    <span class="gear gear-4">⚙</span>
+
+    <div class="header">
+        <h1 style="font-size: 1.5rem;">Les pièces du puzzle</h1>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Atelier</th>
+                    <th>Indice donné</th>
+                    <th>Explication / Solution</th>
+                    <th>Analyse attendue</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="atelier-num">01 - RVB</td>
+                    <td class="col-indice">Méduse<br><span style="font-size:0.8em; opacity:0.7;">(peut-être n'a-t-il jamais existé)</span></td>
+                    <td class="col-explication"><em>Un tableau de Léonard de Vinci ?</em></td>
+                    <td class="col-reponse"><em>Tableau perdu de Léonard représentant Méduse, mentionné par Vasari mais jamais retrouvé.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">02 - 4 Leviers</td>
+                    <td class="col-indice">1519-67</td>
+                    <td class="col-explication"><em>Âge de Léonard : 67 / Mort en 1519.</em></td>
+                    <td class="col-reponse"><em>Né en 1452, mort en 1519 à 67 ans.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">03 - Main Chaude</td>
+                    <td class="col-indice">La main sait ce que l'oeil ignore<br>1 + 6 dixième + 0,018</td>
+                    <td class="col-explication"><em>1,618 : le nombre d'or.</em></td>
+                    <td class="col-reponse"><em>Léonard privilégiait l'expérience directe par la main plutôt que les anciens textes.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">04 - Engrenages</td>
+                    <td class="col-indice">SROBPDWKLH</td>
+                    <td class="col-explication"><em>Polymathie.</em></td>
+                    <td class="col-reponse"><em>Léonard était un polymathe : génie universel (peintre, ingénieur, anatomiste, musicien).</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">05 - Black Jack</td>
+                    <td class="col-indice">Ville de Leicester<br><span style="font-size:0.8em; opacity:0.7;">(lien What3Words)</span></td>
+                    <td class="col-explication"><em>Coordonnées GPS de Leicester.</em></td>
+                    <td class="col-reponse"><em>Le Codex Leicester, collection d'écrits scientifiques de Léonard. Nommé d'après le comte de Leicester qui l'acheta en 1717.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">06 - Roues</td>
+                    <td class="col-indice">Clef de cryptage « -3 »</td>
+                    <td class="col-explication"><em>Décodage par décalage.</em></td>
+                    <td class="col-reponse"><em>Chiffrement César : chaque lettre est remplacée par une autre située 3 rangs plus loin.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">07 - Morse Croco</td>
+                    <td class="col-indice">Nature et ombres pour les transalpins</td>
+                    <td class="col-explication"><em>Sfumato.</em></td>
+                    <td class="col-reponse"><em>Technique inventée par Léonard : fondus, absence de contours nets, « à la manière de fumée ».</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">08 - Garder le cap</td>
+                    <td class="col-indice">Bottega</td>
+                    <td class="col-explication"><em>Atelier en italien.</em></td>
+                    <td class="col-reponse"><em>Léonard tenait une bottega à Florence et Milan où il formait des apprentis.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">09 - Arcade</td>
+                    <td class="col-indice">Code César</td>
+                    <td class="col-explication"><em>Système de cryptage.</em></td>
+                    <td class="col-reponse"><em>Chiffrement par décalage : chaque lettre est remplacée par une autre située un nombre de rangs plus loin.</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">10 - 4 totems</td>
+                    <td class="col-indice">I I L D C M <span style="font-size:0.8em; opacity:0.7;">(à l'envers)</span></td>
+                    <td class="col-explication"><em>MCDLII : 1452 en chiffres romains.</em></td>
+                    <td class="col-reponse"><em>Léonard écrivait de droite à gauche en miroir (écriture spéculaire).</em></td>
+                </tr>
+                <tr>
+                    <td class="atelier-num">11 - Atomique</td>
+                    <td class="col-indice">Pierre et Marie Curie</td>
+                    <td class="col-explication"><em>Une fascination commune.</em></td>
+                    <td class="col-reponse"><em>Ils partagent avec de Vinci la curiosité, l'expérimentation, l'invention et la volonté de comprendre les lois cachées de la nature.</em></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="note">
+
+        <p><span class="highlight">Merci d'avoir joué avec nous</span></p>
+    </div>
+
+    <div class="center">
+        <a href="../index.html" class="btn-retour">Retour à l'accueil</a>
+    </div>
+
+    <div class="footer">
+        <span class="ornament">✦</span> EscapeBox - L'aventure continue <span class="ornament">✦</span>
+    </div>
+</div>
+
+</body>
+</html>

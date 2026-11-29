@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EscapeBox - Choix de l'équipe</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a3b);
+            color: #f0f0f0;
+            text-align: center;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 10px #ff9900;
+            margin-bottom: 1rem;
+        }
+        .equipe-card {
+            background: #2c2c3e;
+            padding: 2rem;
+            margin: 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .equipe-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .equipe1 {
+            border-left: 5px solid #4caf50;
+        }
+        .equipe2 {
+            border-left: 5px solid #ff3600;
+        }
+        .equipe-card h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .equipe-card p {
+            color: #aaa;
+            font-size: 1rem;
+        }
+        .equipe1 h2 { color: #4caf50; }
+        .equipe2 h2 { color: #ff3600; }
+        .btn {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 10px 25px;
+            background: #ff3600;
+            color: #1e1e2f;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+        }
+        .warning {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #2a1a1a;
+            border-radius: 10px;
+            color: #ffaa66;
+            text-align: justify;
+        }
+        .waning.blanc {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #2a1a1a;
+            border-radius: 10px;
+            color: #ffffff;
+            text-align: justify;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔐 EscapeBox</h1>
+    <h2>5 Zones - 11 Ateliers</h2>
+<!--
+    <p class="intro">Cette activité s'articule autour de 12 ateliers qui devraient vous permettre (ou pas) de découvrir l'énigme finale !</p>
+    <p class="intro">Un parcours vous sera assigné en fonction de votre équipe, les ateliers se débloqueront au fur et à mesure de votre progression.</p>
+-->
+    <div class="warning"><p><strong><span style="color: white;">Votre mission :</span></strong></p>
+    <p>Observer, expérimenter, déduire ou assembler les indices pour révéler son nom.</p><p>Chaque atelier est un défi différent.</p>
+    <p>Certains vous demanderont de manipuler des mécanismes, d’autres de décoder des messages, ou encore de faire appel à votre logique et votre culture.</p>
+    <p><strong><span style="color: white;">Un conseil :</span></strong></p>
+    <p>Prenez des notes, les indices se répondent parfois d’un atelier à l’autre. Rien n’est laissé au hasard.</p>
+  </div>
+
+    <p>Sélectionnez votre équipe pour commencer l'aventure :</p>
+
+    <!-- BdH  -->
+
+    <div class="equipe-card equipe1" onclick="choisirEquipe(1)">
+        <h2>⚡ Équipe 1</h2>
+        <p style="text-align: justify;">Parcours :</p><p style="text-align: justify;">RVB → 4 leviers et le compas → La main chaude → Les Engrenages → Black Jack → Les roues codeuses → Le morse et le croco → Garder le cap → Arcade → 4 tikis → Radioactif</p>
+        <div class="warning"><p><strong><span style="color: goldenrod;">Objectif final :</span></strong></p><p>déterminer l'énigme qui se cache derrière ces 11 ateliers</p></div>
+    </div>
+
+    <div class="equipe-card equipe2" onclick="choisirEquipe(2)">
+        <h2>⚡ Équipe 2</h2>
+        <p style="text-align: justify;">Parcours :</p><p style="text-align: justify;">Le morse et le croco → Garder le cap → Arcade → 4 tikis → Radioactif → RVB → 4 leviers et le compas → La main chaude → Les Engrenages → Black Jack → Les roues codeuses</p>
+          <div class="warning"><p><strong><span style="color: goldenrod;">Objectif final :</span></strong></p><p>déterminer l'énigme qui se cache derrière ces 11 ateliers</p></div>
+    </div>
+
+    <!-- HGC
+    <div class="equipe-card equipe1" onclick="choisirEquipe(3)">
+        <h2>⚡ HGC / Équipe 1</h2>
+        <p style="text-align: justify;">Parcours :</p><p style="text-align: justify;">RVB → 4 leviers et le compas → La main chaude → Les Engrenages → Black Jack → Les roues codeuses → Le morse et le croco → Garder le cap → Arcade → 4 tikis</p>
+        <div class="warning"><p><strong><span style="color: lightgreen;">Objectif final :</span></strong></p><p>déterminer l'énigme qui se cache derrière ces 11 ateliers</p></div>
+    </div>
+
+    <div class="equipe-card equipe2" onclick="choisirEquipe(4)">
+        <h2>⚡ HGC / Équipe 2</h2>
+        <p style="text-align: justify;">Parcours :</p><p style="text-align: justify;">RVB → 4 leviers et le compas → La main chaude → Les Engrenages → Black Jack → Les roues codeuses → Le morse et le croco → Garder le cap → Arcade → 4 tikis</p>
+        <div class="warning"><p><strong><span style="color: lightgreen;">Objectif final :</span></strong></p><p>déterminer l'énigme qui se cache derrière ces 11 ateliers</p></div>
+    </div>
+-->
+
+</div>
+
+<script>
+    function choisirEquipe(numero) {
+        // Stocker le choix de l'équipe
+        sessionStorage.setItem("equipe", numero);
+
+        // NE PAS DÉMARRER LE CHRONO ICI (pour éviter les bugs de rafraîchissement)
+        // Le chrono démarrera sur la page EscapeBox.html de chaque équipe
+
+        // Rediriger
+        if (numero === 1) {
+            window.location.href = "Equipe1/EscapeBox.html";
+        } else {
+            window.location.href = "Equipe2/EscapeBox.html";
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Atelier 11 - ID_V | Escape Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0a2f1f, #021007);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Courier New', 'SF Mono', monospace;
+      padding: 20px;
+    }
+
+    .geiger-box {
+      background: #1e2a1c;
+      background-image: repeating-linear-gradient(45deg, #2a3a1e 0px, #2a3a1e 2px, #1e2a1a 2px, #1e2a1a 8px);
+      border-radius: 48px;
+      padding: 24px 20px 32px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 200, 0.1), 0 0 12px #6f9e3f40;
+      border: 1px solid #7faa4b;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .geiger-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .geiger-header h1 {
+      color: #b3ff7a;
+      text-shadow: 0 0 6px #5f9e2e, 0 0 2px #b7ff87;
+      font-size: 1.7rem;
+      letter-spacing: 4px;
+      background: #0f1f0b80;
+      display: inline-block;
+      padding: 5px 20px;
+      border-radius: 60px;
+      backdrop-filter: blur(2px);
+    }
+
+    .geiger-header p {
+      color: #ffffff;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      opacity: 1;
+      font-weight: 500;
+      text-shadow: 0 0 3px rgba(0,0,0,0.5);
+      letter-spacing: 1px;
+    }
+
+    /* Section texte inspirant */
+    .inspiration-section {
+      background: #0f1a0bc9;
+      border-radius: 32px;
+      padding: 25px 20px;
+      margin-bottom: 20px;
+      border: 1px solid #5b8c3a;
+      backdrop-filter: blur(2px);
+    }
+
+    .inspiration-title {
+      text-align: center;
+      color: #ffd966;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      font-weight: bold;
+      text-shadow: 0 0 4px #ffaa33;
+    }
+
+    .inspiration-text {
+      color: #d4e6b0;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      text-align: justify;
+      font-family: 'Courier New', monospace;
+    }
+
+    .inspiration-text p {
+      margin-bottom: 15px;
+    }
+
+    .signature {
+      text-align: right;
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid #5b8c3a;
+      color: #8bc34a;
+      font-style: italic;
+      font-size: 0.85rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 10px auto 25px;
+      flex-wrap: wrap;
+    }
+
+    .btn-continuer {
+      flex: 1;
+      min-width: 200px;
+      background: #2b3320;
+      border: 3px solid #98c379;
+      color: #eaffc4;
+      font-size: 1.3rem;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      padding: 14px 20px;
+      border-radius: 80px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      background: radial-gradient(ellipse at 30% 40%, #3f5430, #1f2a16);
+      box-shadow: 0 5px 0 #0f1a09, inset 0 1px 2px rgba(255, 255, 200, 0.4);
+      transition: 0.07s linear;
+    }
+
+    .btn-continuer:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f1a09;
+    }
+
+    .btn-retour {
+      border-color: #c97e3a;
+      background: radial-gradient(ellipse at 30% 40%, #5a3a20, #2a1a0e);
+      box-shadow: 0 5px 0 #1a0f05;
+      color: #ffc896;
+    }
+
+    .oscilloscope-container {
+      background: #030d01;
+      border-radius: 28px;
+      padding: 12px;
+      margin: 15px 0 20px;
+      border: 2px solid #5b8c3a;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7), 0 0 6px #95d46b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #0a1307;
+      border-radius: 18px;
+      background-color: #0a1406;
+    }
+
+    .radiation-text {
+      margin-top: 20px;
+      margin-bottom: 12px;
+      padding: 18px 12px;
+      background: #0e1a0bc9;
+      border-radius: 28px;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: bold;
+      backdrop-filter: blur(4px);
+      border: 1px solid #9fce6e;
+    }
+
+    .radiation-message {
+      color: #fdffb9;
+      text-shadow: 0 0 8px #eaff00, 0 0 18px #b5ff4b, 0 0 5px #ffd966;
+      animation: glowPulse 1.8s infinite;
+    }
+
+    @keyframes glowPulse {
+      0% { text-shadow: 0 0 4px #ffee88, 0 0 12px #b9ff5e; }
+      50% { text-shadow: 0 0 16px #fffdcc, 0 0 28px #d5ff87; }
+      100% { text-shadow: 0 0 4px #ffee88, 0 0 12px #b9ff5e; }
+    }
+
+    .status-audio {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #78b341;
+      margin-top: 12px;
+      font-family: monospace;
+    }
+
+    .led {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffd966;
+      margin-left: 10px;
+      box-shadow: 0 0 8px #ffd966;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; background: #ffae42; }
+    }
+
+    .header-led {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    footer {
+      font-size: 0.6rem;
+      text-align: center;
+      color: #6d964a;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .geiger-box { padding: 20px 14px 28px; max-width: 100%; }
+      .btn-continuer { font-size: 1rem; letter-spacing: 3px; padding: 12px 8px; min-width: 140px; }
+      .radiation-text { font-size: 1.2rem; padding: 14px 8px; }
+      .geiger-header p { font-size: 0.7rem; }
+      .inspiration-text { font-size: 0.8rem; line-height: 1.5; }
+      .inspiration-section { padding: 18px 15px; }
+      .inspiration-title { font-size: 0.85rem; }
+    }
+
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, #b3ff7a, transparent);
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatParticle 8s infinite;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(0deg);
+      }
+      10% {
+        opacity: 0.5;
+      }
+      90% {
+        opacity: 0.3;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-20vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+<div class="geiger-box">
+  <div class="header-led">
+    <div class="led"></div>
+  </div>
+  <div class="geiger-header">
+    <h1>LABORATOIRE ☢️</h1>
+    <p>| les parents de la radioactivité |</p>
+  </div>
+
+  <!-- Section texte inspirant -->
+  <div class="inspiration-section">
+    <div class="inspiration-title">
+      ✦ L'ESPRIT DE DÉCOUVERTE ✦
+    </div>
+    <div class="inspiration-text">
+      <p>Sans aucun lien direct, Pierre et Marie Curie partagent la combinaison de curiosité, expérimentation, invention et volonté de comprendre les lois cachées de la nature avec notre personnage mystère.</p>
+
+      <p>Comme lui, ils consacrèrent leur vie à observer, tester, mesurer et repousser les limites du savoir humain. Rien n'était laissé au hasard : chaque phénomène devait être étudié, chaque détail compris, chaque découverte vérifiée par l'expérience.</p>
+
+      <p>Leur travail ne se limitait pas à une seule discipline. Physique, chimie, mécanique des instruments, médecine et recherche appliquée se rejoignaient dans leurs travaux, tout comme l'art, l'ingénierie et les sciences pouvaient se mêler dans l'esprit des grands penseurs de la Renaissance.</p>
+
+      <p>Tous trois avaient aussi une fascination pour l'invisible : comprendre ce que l'œil ne perçoit pas immédiatement. Là où certains cherchaient à dévoiler les mécanismes du corps, du mouvement ou de la lumière, Pierre et Marie Curie révélèrent l'existence d'une énergie cachée au cœur même de la matière : la radioactivité.</p>
+
+      <p>Leur héritage dépasse largement leurs découvertes. Ils incarnent une même quête : celle d'explorer l'inconnu, transformer l'observation en connaissance et utiliser l'intelligence humaine pour percer les secrets du monde.</p>
+      <div class="inspiration-title">Vous pouvez passer à la suite du jeu :-)</div>
+    </div>
+    <div class="signature">
+      — En hommage à tous les chercheurs de l'invisible
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button class="btn-continuer btn-retour" id="closeBtn">FERMER</button>
+  </div>
+
+  <div class="oscilloscope-container">
+    <canvas id="oscCanvas" width="600" height="150" style="width:100%; height:auto; aspect-ratio:600/150"></canvas>
+  </div>
+
+  <div class="radiation-text">
+    <span class="radiation-message">LA RADIOACTIVITÉ<p>UN MONDE INVISIBLE</p></span>
+  </div>
+
+  <div class="status-audio" id="audioStatus">
+    ⚛️ Les parents de la radioactivité ⚛️
+  </div>
+  <footer>« Rien dans la vie n'est à craindre, tout est à comprendre. » — Marie Curie</footer>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('oscCanvas');
+  const ctx = canvas.getContext('2d');
+  const closeBtn = document.getElementById('closeBtn');
+  const audioStatus = document.getElementById('audioStatus');
+
+  let animationId = null;
+  let time = 0;
+
+  // Génération de particules flottantes en arrière-plan
+  function createParticles() {
+    const container = document.getElementById('particles');
+    const particleCount = 50;
+
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      const size = Math.random() * 4 + 2;
+      particle.style.width = size + 'px';
+      particle.style.height = size + 'px';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDelay = Math.random() * 8 + 's';
+      particle.style.animationDuration = (Math.random() * 6 + 4) + 's';
+      particle.style.opacity = Math.random() * 0.3 + 0.1;
+      container.appendChild(particle);
+    }
+  }
+
+  // Redimensionnement canvas
+  function resizeCanvas() {
+    const container = canvas.parentElement;
+    const computedWidth = container.clientWidth - 4;
+    const targetWidth = Math.min(600, computedWidth);
+    const targetHeight = (targetWidth * 150) / 600;
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+  }
+
+  // Animation de l'oscilloscope avec motif scientifique
+  function drawOscilloscope() {
+    if (!ctx || canvas.width === 0) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Lignes de grille
+    ctx.strokeStyle = '#2a4a2a';
+    ctx.lineWidth = 0.5;
+    for (let i = 1; i <= 4; i++) {
+      const y = (h / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    for (let i = 1; i <= 6; i++) {
+      const x = (w / 7) * i;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+
+    // Forme d'onde principale avec motif de désintégration
+    ctx.beginPath();
+    ctx.strokeStyle = '#b3ff7a';
+    ctx.lineWidth = 2.5;
+
+    time += 0.02;
+
+    for (let x = 0; x < w; x++) {
+      // Onde complexe simulant des émissions radioactives
+      const t = time + x * 0.03;
+      const y1 = Math.sin(t) * Math.sin(t * 0.5) * 15;
+      const y2 = Math.sin(t * 2.3) * Math.cos(t * 0.7) * 8;
+      const y3 = Math.sin(t * 5.7) * 4;
+      const decay = Math.exp(-Math.abs(Math.sin(t * 0.2)) * 2) * 10;
+      let y = h/2 + y1 + y2 + y3 + decay;
+
+      y = Math.min(h - 8, Math.max(8, y));
+
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Deuxième couche d'onde
+    ctx.beginPath();
+    ctx.strokeStyle = '#ffd966';
+    ctx.lineWidth = 1.5;
+
+    for (let x = 0; x < w; x++) {
+      const t = time * 1.3 + x * 0.04;
+      const y1 = Math.cos(t * 1.8) * 8;
+      const y2 = Math.sin(t * 3.2) * 5;
+      let y = h/2 + y1 + y2;
+
+      y = Math.min(h - 8, Math.max(8, y));
+
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Points scintillants (simulant des particules alpha/beta)
+    ctx.fillStyle = '#ffaa66';
+    for (let i = 0; i < 12; i++) {
+      const x = (Math.sin(time * 2 + i) * 0.5 + 0.5) * w;
+      const y = h/2 + Math.sin(time * 5 + i) * (h/3);
+      ctx.beginPath();
+      ctx.arc(x, y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function startAnimation() {
+    if (animationId) cancelAnimationFrame(animationId);
+    function animate() {
+      drawOscilloscope();
+      animationId = requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  // Effet de scintillement aléatoire sur le texte
+  function startRandomGlow() {
+    const radiationSpan = document.querySelector('.radiation-message');
+    setInterval(() => {
+      if (Math.random() > 0.7) {
+        radiationSpan.style.textShadow = '0 0 20px #ffd966, 0 0 30px #ffaa33';
+        setTimeout(() => {
+          radiationSpan.style.textShadow = '';
+        }, 200);
+      }
+    }, 3000);
+  }
+
+  // Messages aléatoires dans le footer audio
+  const messages = [
+    '⚛️ Curie · 1898 · découverte du Polonium ⚛️',
+    '🔬 Pierre Curie · piézoélectricité · 1880 🔬',
+    '📡 Marie Curie · 2 Prix Nobel · physique & chimie 📡',
+    '⚡ La radioactivité · énergie cachée de la matière ⚡',
+    '🎓 Institut du Radium · 1909 · Paris 🎓',
+    '💎 1 gramme de radium · 4 tonnes de pechblende 💎'
+  ];
+
+  let messageIndex = 0;
+  function rotateMessages() {
+    setInterval(() => {
+      messageIndex = (messageIndex + 1) % messages.length;
+      if (audioStatus) {
+        audioStatus.style.opacity = '0.7';
+        audioStatus.innerHTML = messages[messageIndex];
+        setTimeout(() => {
+          audioStatus.style.opacity = '1';
+        }, 300);
+      }
+    }, 8000);
+  }
+
+  // Fonction pour fermer la page
+  function closePage() {
+    // Animation de fermeture
+    closeBtn.style.transform = 'translateY(3px)';
+
+    // Effet de scintillement avant fermeture
+    const geigerBox = document.querySelector('.geiger-box');
+    geigerBox.style.transition = 'opacity 0.5s, box-shadow 0.3s';
+    geigerBox.style.opacity = '0.5';
+    geigerBox.style.boxShadow = '0 0 50px #ffd966';
+
+    audioStatus.innerHTML = '✨ Fermeture du laboratoire... ✨';
+
+    // Fermeture de la page après une courte animation
+    setTimeout(() => {
+      window.close();
+
+      // Fallback pour les navigateurs qui ne supportent pas window.close()
+      // On tente de rediriger vers une page vide
+      setTimeout(() => {
+        window.location.href = 'about:blank';
+      }, 100);
+    }, 300);
+  }
+
+  // Initialisation
+  function init() {
+    createParticles();
+    resizeCanvas();
+    startAnimation();
+    startRandomGlow();
+    rotateMessages();
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+    });
+
+    closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closePage();
+    });
+
+    // Ajout d'un effet de survol sur le bouton
+    closeBtn.addEventListener('mouseenter', () => {
+      closeBtn.style.transform = 'scale(1.02)';
+    });
+    closeBtn.addEventListener('mouseleave', () => {
+      closeBtn.style.transform = '';
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

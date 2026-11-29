@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EscapeBox - Équipe 1</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a3b);
+            color: #f0f0f0;
+            text-align: center;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 10px #ff9900;
+        }
+        .equipe-badge {
+            background: #4caf50;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 30px;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        .zones {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .zone-card {
+            background: #2c2c3e;
+            padding: 1.5rem;
+            border-radius: 15px;
+            width: 180px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .zone-card.active {
+            background: #3a3a50;
+            border: 2px solid #ffcc77;
+        }
+        .zone-card.locked {
+            background: #1e1e2a;
+            opacity: 0.6;
+        }
+        .zone-card .zone-nom {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .zone-card .atelier-liste {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 1rem;
+        }
+        .zone-card .btn-zone {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .zone-card.active .btn-zone {
+            background: #ff9900;
+            color: #1e1e2f;
+        }
+        .zone-card.active .btn-zone:hover {
+            background: #ffaa33;
+        }
+        .zone-card.locked .btn-zone {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .warning {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #2a1a1a;
+            border-radius: 10px;
+            color: #ffaa66;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔐 EscapeBox</h1>
+    <div class="equipe-badge">⚡ Équipe 1</div>
+    <p>Les ateliers sont regroupés par zone : <span style="color: orange;"><strong>5 zones pour 12 ateliers.</strong></span></p>
+    <p>2 à 4 ateliers par zone, chacun d'eux vous orientera un peu plus vers l'énigme finale.</p>
+    <p>Pour commencer, la <span style="color: orange;"><strong>Zone 1</strong></span> est accessible. Complétez-la pour débloquer la suite.</p>
+
+    <div class="warning"><p>Je ne doute absolument pas de vos capacités</p>
+      <p>cependant des indices vous sont proposés afin de ne pas rester bloqué sur un atelier...</p></div>
+
+    <div class="zones" id="zonesContainer"></div>
+
+    <div class="warning">
+        <p>⚠️ <span style="color: skyblue;">Les ateliers peuvent être complétés dans n'importe quel ordre</span></p><p><span style="color: skyblue;"><strong>à l'intérieur d'une zone</strong>.</span></p>
+    </div>
+
+    <script>
+        // Données des zones
+        const zonesData = [
+            { num: 1, ateliers: ["RVB", "4 Leviers et le Compas", "La Main Chaude"], lien: "zone_01.html" },
+            { num: 2, ateliers: ["Les Engrenages", "Black Jack"], lien: "zone_02.html" },
+            { num: 3, ateliers: ["Roues Codeuses", "Le Morse et le Croco"], lien: "zone_03.html" },
+            { num: 4, ateliers: ["Garder le Cap", "Arcade"], lien: "zone_04.html" },
+            { num: 5, ateliers: ["4 Tikis", "Radioactif", "Pirate Box"], lien: "zone_05.html" }
+        ];
+
+        const activeZone = 1; // Zone accessible pour l'équipe 1
+
+        const container = document.getElementById("zonesContainer");
+
+        zonesData.forEach(zone => {
+            const estActive = (zone.num === activeZone);
+            const card = document.createElement("div");
+            card.className = `zone-card ${estActive ? 'active' : 'locked'}`;
+
+            const nomZone = document.createElement("div");
+            nomZone.className = "zone-nom";
+            nomZone.textContent = `Zone ${zone.num.toString().padStart(2, '0')}`;
+            card.appendChild(nomZone);
+
+            const liste = document.createElement("div");
+            liste.className = "atelier-liste";
+            liste.textContent = zone.ateliers.join(" • ");
+            card.appendChild(liste);
+
+            const btn = document.createElement("a");
+            btn.className = "btn-zone";
+            if (estActive) {
+                btn.href = zone.lien;
+                btn.textContent = "Accéder";
+            } else {
+                btn.href = "#";
+                btn.textContent = "🔒 Verrouillé";
+                btn.style.pointerEvents = "none";
+            }
+            card.appendChild(btn);
+
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html>

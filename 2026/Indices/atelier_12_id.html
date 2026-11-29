@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Atelier 12 - Magic Box | Escape Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a1f 0%, #0e1a0c 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 20px 16px 60px 16px;
+            color: #f0f0e0;
+        }
+
+        /* cadre escape game vintage */
+        .escape-card {
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            border-radius: 48px 24px 48px 24px;
+            border: 2px solid #b87c3c;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,200,0.2);
+            padding: 22px 20px 28px;
+            margin-bottom: 28px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-align: center;
+            margin: 0 0 8px 0;
+            letter-spacing: 3px;
+            font-weight: 700;
+            color: #ffdd99;
+            text-shadow: 3px 3px 0 #6a3e1a;
+            word-break: break-word;
+        }
+
+        .atelier-tag {
+            text-align: center;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            background: #2c2118;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 16px;
+            padding: 4px 16px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+            color: #d4b47c;
+        }
+
+        .pres-text {
+            background: #1f2a1b;
+            padding: 16px 18px;
+            border-radius: 28px;
+            border-left: 8px solid #e0a800;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin: 20px 0 20px 0;
+            color: #f3efcf;
+            box-shadow: inset 0 0 5px #2e3a25, 0 4px 8px black;
+        }
+
+        /* combinaison glissieres horizontales 2 positions */
+        .combi-lock {
+            margin: 18px 0 24px 0;
+        }
+
+        .sliders-row {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: nowrap;
+            width: 100%;
+        }
+
+        .slider-unit {
+            flex: 1;
+            text-align: center;
+            background: #9b8e6b;  /* kaki clair */
+            border-radius: 60px;
+            padding: 8px 4px;
+            box-shadow: inset 0 1px 3px #00000033, 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .slider-unit span {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #2c2b1f;
+            text-shadow: 0 1px 0 #cdc08c;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 80px;
+            height: 36px;
+            background: #5c4a2e;
+            border-radius: 40px;
+            border: 1px solid #e9d694;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,200,0.3);
+        }
+
+        .toggle-switch .toggle-knob {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background: radial-gradient(circle at 30% 30%, #ffe0b5, #d49c44);
+            border-radius: 50%;
+            top: 2px;
+            left: 3px;
+            transition: left 0.2s ease;
+            box-shadow: 0 2px 4px black;
+        }
+
+        .toggle-switch.active .toggle-knob {
+            left: 45px;
+        }
+
+        /* état G/D */
+        .toggle-switch[data-value="G"] .toggle-knob { left: 3px; }
+        .toggle-switch[data-value="D"] .toggle-knob { left: 45px; }
+
+        .btn-indice {
+            background: #bc6f2c;
+            border: none;
+            width: 85%;
+            margin: 12px auto 6px;
+            display: block;
+            padding: 16px 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2a0e;
+            border-radius: 60px;
+            box-shadow: 0 7px 0 #6e3c14;
+            transition: 0.07s linear;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: monospace;
+        }
+
+        .btn-indice:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #6e3c14;
+        }
+
+        .btn-indice.disabled {
+            background: #5e4b36;
+            box-shadow: 0 5px 0 #3a2a1c;
+            transform: none;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* oscilloscope style retro */
+        .oscope-area {
+            background: #000000cc;
+            border-radius: 20px;
+            margin-top: 18px;
+            padding: 8px;
+            border: 1px solid #6f8f5f;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 70px;
+            background: #0b1f0b;
+            border-radius: 14px;
+            box-shadow: inset 0 0 5px #7cfc00, 0 0 2px white;
+        }
+
+        .notification {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #ffbb77;
+            margin-top: 5px;
+        }
+
+        /* cadre indices déroulant */
+        .indice-reveal {
+            background: #1f1b16e0;
+            border-radius: 32px;
+            margin-top: 20px;
+            padding: 12px 16px 18px;
+            border: 1px solid #dba546;
+            backdrop-filter: blur(8px);
+        }
+
+        .indice-text {
+            font-size: 1.1rem;
+            background: #1e2a14;
+            padding: 12px;
+            border-radius: 24px;
+            color: #ffefb9;
+            margin: 10px 0;
+        }
+
+        .img-indice-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .img-indice {
+            max-width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 6px 14px black;
+            border: 2px solid #b38642;
+            max-height: 220px;
+            object-fit: contain;
+        }
+
+        .lorem-text {
+            font-size: 0.85rem;
+            background: #191e12;
+            padding: 12px;
+            border-radius: 20px;
+            color: #cdd7b4;
+            line-height: 1.4;
+            text-align: justify;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 24px;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 520px) {
+            .sliders-row { gap: 6px; }
+            .toggle-switch { width: 70px; height: 32px; }
+            .toggle-switch .toggle-knob { width: 28px; height: 28px; top: 2px; }
+            .toggle-switch.active .toggle-knob { left: 38px; }
+            .btn-indice { font-size: 1.2rem; padding: 12px; }
+            h1 { font-size: 1.8rem; }
+            .slider-unit { background: #9b8e6b; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="escape-card">
+  <h1>Magic Box</h1>
+    <div style="text-align: center;"><span class="atelier-tag"> </span></div><!--🔐-->
+
+    <!-- Petit texte de presentation (modifiable plus tard) -->
+    <div style="text-align: center;" class="pres-text" id="presentationTxt">
+        🔐 trouvez la bonne combinaison pour déverrouiller l'indice.
+    </div>
+
+    <!-- 4 boutons à glissière (combinaison) -->
+    <div class="combi-lock">
+        <div class="sliders-row">
+            <div class="slider-unit"><span>LEVIER 1</span><div class="toggle-switch" data-idx="0" data-value="G" id="toggle0"><div class="toggle-knob"></div></div></div>
+            <div class="slider-unit"><span>LEVIER 2</span><div class="toggle-switch" data-idx="1" data-value="G" id="toggle1"><div class="toggle-knob"></div></div></div>
+            <div class="slider-unit"><span>LEVIER 3</span><div class="toggle-switch" data-idx="2" data-value="G" id="toggle2"><div class="toggle-knob"></div></div></div>
+            <div class="slider-unit"><span>LEVIER 4</span><div class="toggle-switch" data-idx="3" data-value="G" id="toggle3"><div class="toggle-knob"></div></div></div>
+        </div>
+    </div>
+
+    <!-- Bouton indice -->
+    <button class="btn-indice" id="btnIndice">🔓 INDICE</button>
+
+    <!-- oscilloscope -->
+    <div class="oscope-area">
+        <canvas id="oscilloscopeCanvas" width="400" height="60" style="width:100%; height:70px"></canvas>
+        <div id="audioNotification" class="notification"></div>
+    </div>
+
+    <!-- zone d'affichage indice / image + lorem -->
+    <div id="indiceContainer" class="indice-reveal hidden">
+        <div id="dynamicIndiceText" class="indice-text">[texte d'indice]</div>
+        <div class="img-indice-wrapper" id="imgWrapper">
+            <!-- Première image -->
+            <img id="imgIndice" class="img-indice" src="" alt="Image indice">
+        </div>
+        <div id="loremBox" class="lorem-text">
+            Appliquez la méthode ci-dessus dans l'ordre et la boîte s'ouvrira.
+            <p>Les artefacts qu'elle contient devraient vous permettre d'obtenir un nouvel indice. Encore faut-il les utiliser correctement !</p>
+            <p>La formule parle d'écart <span style="color: lightgreen;"><strong>angulaire</strong></span> dans différentes unités :</p>
+            <!-- Deuxième image avec le même style -->
+            <div class="img-indice-wrapper">
+                <img src="../Photos/img_indice_atelier_12b.jpg" alt="Trigo" class="img-indice">
+            </div>
+            <p>Faites appel à vos connaissances de <span style="color: lightgreen;"><strong>4ᵉ</strong></span> pour obtenir la bonne combinaison de <span style="color: lightgreen;"><strong>couleurs</strong></span>.</p>
+            <p>Il sera alors temps de passer à l'atelier suivant.</p>
+            <div class="img-indice-wrapper">
+                <img src="../Photos/img_indice_atelier_12c1.jpg" alt="Compas" class="img-indice">
+            </div>
+        </div>
+    </div>
+</div>
+<footer>· escape game ·</footer>
+
+<script>
+    // ---------- CONFIGURATION COMBINAISON POUR CETTE PAGE ----------
+    // Combinaison requise : D/G/D/G   (D= droite, G= gauche)
+    const REQUIRED_COMBO = ["D", "D", "D", "D"];
+
+    // ----- Parametres page Atelier 01 -----
+    const ATELIER_ID = "12";
+    const SOUND_PATH = "../Sons/son_atelier_12_Id.mp3";
+    const IMG_PATH = "../Photos/img_indice_atelier_12.jpg";
+    const INDICE_TEXTE_BASE = "1/4 pour 1 pied - Translation du côté gauche - Tirer et tourner le bouton - Abaisser le panneau de façade - Ouvrir...";
+
+    // variables globales
+    let currentComboState = ["G", "G", "G", "G"];   // initial tous à gauche
+    let audioContext = null;
+    let mediaElement = null;
+    let sourceNode = null;
+    let analyserNode = null;
+    let animationFrameId = null;
+    let isAudioPlaying = false;
+    let audioAllowed = false;
+
+    // elements DOM
+    const toggles = [
+        document.getElementById("toggle0"),
+        document.getElementById("toggle1"),
+        document.getElementById("toggle2"),
+        document.getElementById("toggle3")
+    ];
+    const btnIndice = document.getElementById("btnIndice");
+    const canvas = document.getElementById("oscilloscopeCanvas");
+    const ctx = canvas.getContext("2d");
+    const audioNotifDiv = document.getElementById("audioNotification");
+    const indiceContainer = document.getElementById("indiceContainer");
+    const dynamicIndiceText = document.getElementById("dynamicIndiceText");
+    const imgIndice = document.getElementById("imgIndice");
+
+    // initialisation des toggles
+    function initToggles() {
+        for (let i = 0; i < toggles.length; i++) {
+            const toggle = toggles[i];
+            const value = toggle.getAttribute("data-value");
+            currentComboState[i] = value;
+            updateToggleVisual(toggle, value);
+            toggle.addEventListener("click", (e) => {
+                e.stopPropagation();
+                let curVal = toggle.getAttribute("data-value");
+                let newVal = (curVal === "G") ? "D" : "G";
+                toggle.setAttribute("data-value", newVal);
+                currentComboState[i] = newVal;
+                updateToggleVisual(toggle, newVal);
+                checkCombinationAndUpdateButton();
+            });
+        }
+    }
+
+    function updateToggleVisual(toggleEl, val) {
+        if (val === "D") {
+            toggleEl.classList.add("active");
+            toggleEl.setAttribute("data-value", "D");
+        } else {
+            toggleEl.classList.remove("active");
+            toggleEl.setAttribute("data-value", "G");
+        }
+    }
+
+    function isCombinationValid() {
+        for (let i = 0; i < REQUIRED_COMBO.length; i++) {
+            if (currentComboState[i] !== REQUIRED_COMBO[i]) return false;
+        }
+        return true;
+    }
+
+    function checkCombinationAndUpdateButton() {
+        if (isCombinationValid()) {
+            btnIndice.classList.remove("disabled");
+            btnIndice.style.pointerEvents = "auto";
+        } else {
+            btnIndice.classList.add("disabled");
+            btnIndice.style.pointerEvents = "none";
+        }
+    }
+
+    // gestion audio et oscilloscope
+    async function playAudioAndOscillo() {
+        if (isAudioPlaying) {
+            stopAudioAndOscillo();
+        }
+
+        if (!audioAllowed) {
+            audioAllowed = true;
+        }
+
+        try {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+
+            const audioElement = new Audio();
+            audioElement.src = SOUND_PATH;
+            audioElement.crossOrigin = "anonymous";
+
+            const canPlayPromise = new Promise((resolve) => {
+                audioElement.addEventListener('canplaythrough', () => resolve(true), { once: true });
+                audioElement.addEventListener('error', () => resolve(false), { once: true });
+                audioElement.load();
+            });
+
+            const fileExists = await canPlayPromise;
+            if (!fileExists) {
+                audioNotifDiv.innerText = "· ·";// Fichier MP3 absent : son_atelier_01_Id.mp3 non trouvé. (Lecture audio impossible)
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                drawSilenceOscillo();
+                isAudioPlaying = false;
+                return;
+            }
+
+            audioNotifDiv.innerText = "🎵";
+            if (sourceNode) {
+                try { sourceNode.disconnect(); } catch(e) {}
+            }
+            if (mediaElement) {
+                mediaElement.pause();
+                mediaElement = null;
+            }
+
+            mediaElement = new Audio();
+            mediaElement.src = SOUND_PATH;
+            mediaElement.crossOrigin = "anonymous";
+            mediaElement.loop = false;
+
+            sourceNode = audioContext.createMediaElementSource(mediaElement);
+            analyserNode = audioContext.createAnalyser();
+            analyserNode.fftSize = 256;
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            sourceNode.connect(analyserNode);
+            analyserNode.connect(audioContext.destination);
+
+            function drawOscillo() {
+                if (!analyserNode || !isAudioPlaying) {
+                    if (!isAudioPlaying) drawSilenceOscillo();
+                    else requestAnimationFrame(drawOscillo);
+                    return;
+                }
+                analyserNode.getByteTimeDomainData(dataArray);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.beginPath();
+                ctx.strokeStyle = "#0fef0f";
+                ctx.lineWidth = 2;
+                const sliceWidth = canvas.width / bufferLength;
+                let x = 0;
+                for (let i = 0; i < bufferLength; i++) {
+                    const v = dataArray[i] / 128 - 1;
+                    const y = v * (canvas.height/2) + canvas.height/2;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                    x += sliceWidth;
+                }
+                ctx.stroke();
+                animationFrameId = requestAnimationFrame(drawOscillo);
+            }
+
+            mediaElement.onplay = () => {
+                isAudioPlaying = true;
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                drawOscillo();
+            };
+            mediaElement.onended = () => {
+                isAudioPlaying = false;
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                drawSilenceOscillo();
+                audioNotifDiv.innerText = "🔇 Son terminé.";
+            };
+            mediaElement.onerror = () => {
+                audioNotifDiv.innerText = "❌ Erreur lecture mp3 (fichier peut-être corrompu)";
+                isAudioPlaying = false;
+                drawSilenceOscillo();
+            };
+
+            await mediaElement.play();
+
+        } catch (err) {
+            console.error("Erreur audio:", err);
+            audioNotifDiv.innerText = "⚠️ Lecture impossible, contexte audio bloqué ou fichier inaccessible.";
+            drawSilenceOscillo();
+            isAudioPlaying = false;
+        }
+    }
+
+    function drawSilenceOscillo() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.strokeStyle = "#55aa55";
+        ctx.lineWidth = 1.5;
+        const mid = canvas.height/2;
+        ctx.moveTo(0, mid);
+        for (let x=0; x<canvas.width; x+=5) {
+            ctx.lineTo(x, mid + Math.sin(x * 0.05) * 4);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#88ff8822";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+
+    function stopAudioAndOscillo() {
+        if (mediaElement) {
+            mediaElement.pause();
+            mediaElement.currentTime = 0;
+        }
+        if (sourceNode) {
+            try { sourceNode.disconnect(); } catch(e) {}
+            sourceNode = null;
+        }
+        isAudioPlaying = false;
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
+        drawSilenceOscillo();
+    }
+
+    // ----- FONCTION MODIFIÉE : défilement uniquement jusqu'à l'indice -----
+    function showIndiceContent() {
+        dynamicIndiceText.innerText = INDICE_TEXTE_BASE;
+        imgIndice.src = IMG_PATH;
+        imgIndice.alt = "Indice atelier Magic Box";
+        imgIndice.onerror = () => {
+            imgIndice.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 24 24' fill='%23b87c3c'%3E%3Cpath d='M4 4h16v16H4z'/%3E%3Ctext x='6' y='16' fill='white'%3Eno img%3C/text%3E%3C/svg%3E";
+        };
+
+        indiceContainer.classList.remove("hidden");
+
+        // Scroll jusqu'au conteneur d'indice (pas en bas de la page)
+        // On utilise requestAnimationFrame pour être sûr que le DOM est mis à jour
+        requestAnimationFrame(() => {
+            indiceContainer.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'    // place le haut du conteneur en haut de la fenêtre
+            });
+        });
+    }
+
+    function onIndiceClick() {
+        if (!isCombinationValid()) {
+            audioNotifDiv.innerText = "⛔ Combinaison incorrecte! (D/D/D/D requis)";
+            return;
+        }
+        playAudioAndOscillo();
+        setTimeout(() => {
+            showIndiceContent();
+        }, 300);
+    }
+
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        const width = canvas.clientWidth;
+        const height = 70;
+        canvas.width = width;
+        canvas.height = height;
+        drawSilenceOscillo();
+    }
+
+    window.addEventListener('resize', () => { resizeCanvas(); });
+
+    function init() {
+        initToggles();
+        checkCombinationAndUpdateButton();
+        btnIndice.addEventListener("click", onIndiceClick);
+        resizeCanvas();
+        drawSilenceOscillo();
+        indiceContainer.classList.add("hidden");
+    }
+
+    init();
+</script>
+</body>
+</html>

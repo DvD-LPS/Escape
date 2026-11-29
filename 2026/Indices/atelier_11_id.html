@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Atelier 11 - Atomique | Escape Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0a2f1f, #021007);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Courier New', 'SF Mono', monospace;
+      padding: 20px;
+    }
+
+    .geiger-box {
+      background: #1e2a1c;
+      background-image: repeating-linear-gradient(45deg, #2a3a1e 0px, #2a3a1e 2px, #1e2a1a 2px, #1e2a1a 8px);
+      border-radius: 48px;
+      padding: 24px 20px 32px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 200, 0.1), 0 0 12px #6f9e3f40;
+      border: 1px solid #7faa4b;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .geiger-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .geiger-header h1 {
+      color: #b3ff7a;
+      text-shadow: 0 0 6px #5f9e2e, 0 0 2px #b7ff87;
+      font-size: 1.7rem;
+      letter-spacing: 4px;
+      background: #0f1f0b80;
+      display: inline-block;
+      padding: 5px 20px;
+      border-radius: 60px;
+      backdrop-filter: blur(2px);
+    }
+
+    .geiger-header p {
+      color: #ffffff;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      opacity: 1;
+      font-weight: 500;
+      text-shadow: 0 0 3px rgba(0,0,0,0.5);
+      letter-spacing: 1px;
+    }
+
+    /* Section calibration - 6 glissières verticales */
+    .calibration-section {
+      background: #0f1a0bc9;
+      border-radius: 32px;
+      padding: 15px 10px;
+      margin-bottom: 20px;
+      border: 1px solid #5b8c3a;
+      backdrop-filter: blur(2px);
+    }
+
+    .calibration-title {
+      text-align: center;
+      color: #8bc34a;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+
+    .switches-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 12px;
+      justify-items: center;
+      align-items: start;
+    }
+
+    /* Chaque switch */
+    .switch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 90px;
+    }
+
+    .switch-label {
+      color: #ffd966;
+      font-size: 0.9rem;
+      font-weight: bold;
+      background: #1e2a1a;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-shadow: 0 0 4px #ffaa33;
+      letter-spacing: 1px;
+    }
+
+    /* Glissière verticale à 3 positions - VERT PARTOUT pour iOS */
+    .vertical-slider {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      appearance: slider-vertical;
+      width: 30px;
+      height: 100px;
+      background: #2a5a2a;
+      border-radius: 20px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Firefox */
+    .vertical-slider {
+      background: #2a5a2a;
+    }
+
+    /* WebKit (Chrome, Safari, iOS) - track entièrement vert */
+    .vertical-slider::-webkit-slider-runnable-track {
+      background: #2a5a2a;
+      border-radius: 20px;
+      height: 100px;
+    }
+
+    .vertical-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffd966;
+      border: 2px solid #b3ff7a;
+      cursor: pointer;
+      box-shadow: 0 0 6px #ffd966;
+      margin-top: -8px;
+    }
+
+    /* Firefox */
+    .vertical-slider::-moz-range-track {
+      background: #2a5a2a;
+      border-radius: 20px;
+      height: 100px;
+    }
+
+    .vertical-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffd966;
+      border: 2px solid #b3ff7a;
+      cursor: pointer;
+    }
+
+    /* Pour iOS/Safari spécifique - s'assurer que toute la barre est verte */
+    .vertical-slider {
+      color: #2a5a2a;
+    }
+
+    .position-indicator {
+      font-size: 0.65rem;
+      font-weight: bold;
+      color: #b3ff7a;
+      background: #0a1307;
+      padding: 2px 6px;
+      border-radius: 12px;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    .switch-status {
+      font-size: 0.6rem;
+      color: #ffaa66;
+    }
+
+    .combo-status {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.7rem;
+      color: #ffaa66;
+      background: #1a0f0a;
+      padding: 6px;
+      border-radius: 20px;
+      border-left: 2px solid #ff6600;
+      border-right: 2px solid #ff6600;
+    }
+
+    .combo-status.valid {
+      color: #a5ff83;
+      border-color: #66ff66;
+      background: #0e1a0a;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 10px auto 25px;
+      flex-wrap: wrap;
+    }
+
+    .btn-analyse, .btn-stop {
+      flex: 1;
+      min-width: 140px;
+      background: #2b3320;
+      border: 3px solid #98c379;
+      color: #eaffc4;
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      padding: 14px 12px;
+      border-radius: 80px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      background: radial-gradient(ellipse at 30% 40%, #3f5430, #1f2a16);
+      box-shadow: 0 5px 0 #0f1a09, inset 0 1px 2px rgba(255, 255, 200, 0.4);
+      transition: 0.07s linear;
+    }
+
+    .btn-stop {
+      border-color: #c97e3a;
+      background: radial-gradient(ellipse at 30% 40%, #5a3a20, #2a1a0e);
+      box-shadow: 0 5px 0 #1a0f05;
+      color: #ffc896;
+    }
+
+    .btn-analyse:active, .btn-stop:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f1a09;
+    }
+
+    .btn-analyse:disabled, .btn-stop:disabled {
+      opacity: 0.5;
+      transform: none;
+      cursor: not-allowed;
+    }
+
+    .btn-analyse.locked {
+      border-color: #aa4444;
+      filter: grayscale(0.2);
+    }
+
+    .oscilloscope-container {
+      background: #030d01;
+      border-radius: 28px;
+      padding: 12px;
+      margin: 15px 0 20px;
+      border: 2px solid #5b8c3a;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7), 0 0 6px #95d46b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #0a1307;
+      border-radius: 18px;
+      background-color: #0a1406;
+    }
+
+    .radiation-text {
+      margin-top: 20px;
+      margin-bottom: 12px;
+      padding: 18px 12px;
+      background: #0e1a0bc9;
+      border-radius: 28px;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: bold;
+      backdrop-filter: blur(4px);
+      border: 1px solid #9fce6e;
+    }
+
+    .radiation-message {
+      color: #fdffb9;
+      text-shadow: 0 0 8px #eaff00, 0 0 18px #b5ff4b, 0 0 5px #ffd966;
+      transition: 0.2s;
+    }
+
+    .hidden-message {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .visible-message {
+      opacity: 1;
+      visibility: visible;
+      animation: glowPulse 1.8s infinite;
+    }
+
+    @keyframes glowPulse {
+      0% { text-shadow: 0 0 4px #ffee88, 0 0 12px #b9ff5e; }
+      50% { text-shadow: 0 0 16px #fffdcc, 0 0 28px #d5ff87; }
+      100% { text-shadow: 0 0 4px #ffee88, 0 0 12px #b9ff5e; }
+    }
+
+    .safety-message {
+      margin-top: 15px;
+      padding: 12px;
+      background: #1a0f0a;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #ffaa66;
+      border-left: 4px solid #ff6600;
+      border-right: 4px solid #ff6600;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease;
+    }
+
+    .safety-message.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .elements-table {
+      margin-top: 20px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #5b8c3a;
+      background: #0a1307;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease;
+    }
+
+    .elements-table.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .elements-table h3 {
+      text-align: center;
+      color: #b3ff7a;
+      padding: 12px;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      background: #0e1a0b;
+      border-bottom: 1px solid #3b7344;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Courier New', monospace;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid #2a4a2a;
+      font-size: 0.8rem;
+    }
+
+    th {
+      color: #8bc34a;
+      background: #0a1307;
+      font-weight: bold;
+    }
+
+    td {
+      color: #d4e6b0;
+    }
+
+    .color-cell {
+      width: 60px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .row-plutonium td:first-child, .row-plutonium .color-cell { color: #ffcc44; text-shadow: 0 0 4px #ffaa00; }
+    .row-polonium td:first-child, .row-polonium .color-cell { color: #66ff66; text-shadow: 0 0 4px #33cc33; }
+    .row-radium td:first-child, .row-radium .color-cell { color: #ff4444; text-shadow: 0 0 4px #cc0000; }
+    .row-curium td:first-child, .row-curium .color-cell { color: #ff66cc; text-shadow: 0 0 4px #ff33aa; }
+    .row-californium td:first-child, .row-californium .color-cell { color: #44aaff; text-shadow: 0 0 4px #2288dd; }
+    .row-inconnu td:first-child, .row-inconnu .color-cell { color: #ffffff; text-shadow: 0 0 4px #aaaaaa; }
+
+    .color-badge {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+      box-shadow: 0 0 4px currentColor;
+    }
+
+    .status-audio {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #78b341;
+      margin-top: 12px;
+      font-family: monospace;
+    }
+
+    /* Nouveau style pour le footer avec les zones de saisie */
+    .footer-combination {
+      margin-top: 20px;
+      padding: 15px;
+      background: #0a1307cc;
+      border-radius: 20px;
+      border: 1px solid #5b8c3a;
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease;
+    }
+
+    .footer-combination.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .footer-title {
+      text-align: center;
+      color: #8bc34a;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .combination-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .code-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e2a1a;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid #5b8c3a;
+    }
+
+    .code-input {
+      width: 60px;
+      height: 50px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      border: 2px solid;
+      border-radius: 8px;
+      background: #0a1307;
+      color: white;
+      outline: none;
+    }
+
+    .code-input:focus {
+      border-color: #b3ff7a;
+      box-shadow: 0 0 5px #b3ff7a;
+    }
+
+    .button-group-code {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .code-btn {
+      width: 40px;
+      height: 22px;
+      background: #2b3320;
+      border: 1px solid #98c379;
+      color: #eaffc4;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.05s linear;
+    }
+
+    .code-btn:active {
+      transform: translateY(1px);
+    }
+
+    .code-btn:hover {
+      background: #3f5430;
+    }
+
+    @media (max-width: 600px) {
+      .geiger-box { padding: 20px 14px 28px; max-width: 100%; }
+      .btn-analyse, .btn-stop { font-size: 1.2rem; letter-spacing: 3px; padding: 12px 8px; min-width: 120px; }
+      .radiation-text { font-size: 1.2rem; padding: 14px 8px; }
+      .geiger-header p { font-size: 0.7rem; }
+      th, td { padding: 8px 5px; font-size: 0.7rem; }
+      .safety-message { font-size: 0.75rem; }
+      .switch-item { min-width: 45px; max-width: 70px; }
+      .vertical-slider { width: 25px; height: 80px; }
+      .switch-label { font-size: 0.7rem; padding: 2px 6px; }
+      .position-indicator { font-size: 0.55rem; min-width: 40px; }
+      .switches-container { gap: 10px 8px; }
+      .code-input { width: 45px; height: 45px; font-size: 1.2rem; }
+      .code-btn { width: 35px; height: 20px; font-size: 0.7rem; }
+      .code-item { padding: 6px 8px; gap: 5px; }
+      .combination-container { gap: 10px; }
+    }
+
+    .led {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4e8242;
+      margin-left: 10px;
+      box-shadow: 0 0 2px #a5ff83;
+    }
+
+    .led.active {
+      background: #ffd966;
+      box-shadow: 0 0 8px #ffd966;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; background: #ffae42; }
+    }
+
+    .header-led {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    footer {
+      font-size: 0.6rem;
+      text-align: center;
+      color: #6d964a;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+<div class="geiger-box">
+  <div class="header-led">
+    <div class="led" id="statusLed"></div>
+  </div>
+  <div class="geiger-header">
+    <h1>☢️ GEIGER ☢️</h1>
+    <p>| analyseur de radiations |</p>
+  </div>
+
+  <!-- Section calibration à 6 glissières -->
+  <div class="calibration-section">
+    <div class="switches-container" id="switchesContainer">
+      <!-- 6 switches seront générés par JS -->
+    </div>
+    <div class="combo-status" id="comboStatus">
+      <div style="margin: 25px 0;">⚙️ <span style="color: lightgreen;"><strong>Calibration requise</strong></span></div>
+      <p>pour activer le système, servez vous de vos connaissances sur la stabilité d'éléments connus.</p>
+      <div style="margin: 25px 0;"><p><span style="color: lightgreen;"><strong>Synchroniser la valise et l'application...</strong></span></p></div>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button class="btn-analyse locked" id="analyzeBtn" disabled>ANALYSE</button>
+    <button class="btn-stop" id="stopBtn">STOP</button>
+  </div>
+
+  <div class="oscilloscope-container">
+    <canvas id="oscCanvas" width="600" height="150" style="width:100%; height:auto; aspect-ratio:600/150"></canvas>
+  </div>
+
+  <div class="radiation-text">
+    <span class="radiation-message hidden-message" id="radiationMsg">⚠️ RADIATIONS DÉTECTÉES ⚠️</span>
+  </div>
+
+  <div class="safety-message" id="safetyMsg">
+    <div style="margin: 10px 0;"><span style="color: lightgreen;"><strong>Placer les sources au centre du plateau puis Maintenir les 2 boutons rouges</strong></span></div>
+
+
+      <p>La machine est parfois capricieuse, si vous tardez trop il faudra la relancer.</p>
+
+  </div>
+
+  <div class="elements-table" id="elementsTable">
+    <h3>ÉLÉMENTS RADIOACTIFS DÉTECTÉS</h3>
+    <table>
+      <tbody>
+        <tr class="row-plutonium"><td>Plutonium-238</td><td class="color-cell"><span class="color-badge" style="background:#ffcc44;"></span></td>
+        </tr>
+        <tr class="row-polonium"><td>Polonium-210</td><td class="color-cell"><span class="color-badge" style="background:#66ff66;"></span></td>
+        </tr>
+        <tr class="row-radium"><td>Radium-226</td><td class="color-cell"><span class="color-badge" style="background:#ff4444;"></span></td>
+        </tr>
+        <tr class="row-curium"><td>Curium-244</td><td class="color-cell"><span class="color-badge" style="background:#ff66cc;"></span></td>
+        </tr>
+        <tr class="row-californium"><td>Californium-252</td><td class="color-cell"><span class="color-badge" style="background:#44aaff;"></span></td>
+        </tr>
+        <tr class="row-inconnu"><td>Élément inconnu ❓</td><td class="color-cell"><span class="color-badge" style="background:#ffffff;"></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- NOUVEAU FOOTER avec zones de saisie -->
+
+
+  <div class="footer-combination" id="footerCombination">
+    <div class="footer-title">🔐 CODE D'ACCÈS ATOMIQUE 🔐</div>
+    <div class="combination-container" id="combinationContainer">
+      <!-- 5 zones de saisie avec boutons seront générées par JS -->
+    </div>
+  </div>
+
+  <div class="status-audio" id="audioStatus">compteur prêt · calibration requise</div>
+  <footer>système Geiger-Müller · oscilloscope temps réel</footer>
+</div>
+
+<script>
+(function(){
+  // Éléments DOM
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const canvas = document.getElementById('oscCanvas');
+  const ctx = canvas.getContext('2d');
+  const radiationMsgSpan = document.getElementById('radiationMsg');
+  const audioStatusDiv = document.getElementById('audioStatus');
+  const statusLed = document.getElementById('statusLed');
+  const safetyMsg = document.getElementById('safetyMsg');
+  const elementsTable = document.getElementById('elementsTable');
+  const comboStatusDiv = document.getElementById('comboStatus');
+  const footerCombination = document.getElementById('footerCombination');
+
+  // Labels des 6 commutateurs
+  const switchLabels = ['Ac', 'Au', 'Rn', 'Si', 'Na', 'Po'];
+
+  // Noms complets des éléments pour information (tooltip visuel)
+  const switchFullNames = {
+    'Ac': 'Actinium',
+    'Au': 'Or',
+    'Rn': 'Radon',
+    'Si': 'Silicium',
+    'Na': 'Sodium',
+    'Po': 'Polonium'
+  };
+
+  // Séquence correcte: HAUT(2)/BAS(0)/HAUT(2)/BAS(0)/BAS(0)/HAUT(2)
+  const correctSequence = [2, 0, 2, 0, 0, 2];
+  let currentPositions = [1, 1, 1, 1, 1, 1];
+  let isCalibrationValid = false;
+
+  // Variables pour le code du footer
+  const colors = ['Rouge', 'Bleu', 'Jaune', 'Vert', 'Rose'];
+  const colorCodes = {
+    'Rouge': '#ff4444',
+    'Bleu': '#4488ff',
+    'Jaune': '#ffcc44',
+    'Vert': '#44ff44',
+    'Rose': '#ff66cc'
+  };
+  let codeValues = [0, 0, 0, 0, 0];
+  // La combinaison gagnante (facilement modifiable ici)
+  const winningCombination = [3, 3, 3, 3, 3];
+
+  // Variables audio
+  let audioContext = null;
+  let currentBuffer = null;
+  let currentSource = null;
+  let analyserNode = null;
+  let animationId = null;
+  let isPlaying = false;
+  let timeoutId = null;
+  let safetyTimeoutId = null;
+  let tableTimeoutId = null;
+  let isLoading = false;
+
+  // Création des 6 glissières avec les nouveaux labels
+  function createSwitches() {
+    const container = document.getElementById('switchesContainer');
+    container.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const switchItem = document.createElement('div');
+      switchItem.className = 'switch-item';
+
+      const label = document.createElement('div');
+      label.className = 'switch-label';
+      label.textContent = switchLabels[i];
+      label.title = switchFullNames[switchLabels[i]];
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = 0;
+      slider.max = 2;
+      slider.step = 1;
+      slider.value = 1;
+      slider.className = 'vertical-slider';
+      slider.setAttribute('orient', 'vertical');
+
+      const indicator = document.createElement('div');
+      indicator.className = 'position-indicator';
+      indicator.id = `indicator-${i}`;
+      indicator.textContent = '⚪';
+
+      slider.addEventListener('input', (function(index, indElement) {
+        return function(e) {
+          const val = parseInt(e.target.value);
+          currentPositions[index] = val;
+          updateIndicatorDisplay(index, val, indElement);
+          checkCalibration();
+        };
+      })(i, indicator));
+
+      switchItem.appendChild(label);
+      switchItem.appendChild(slider);
+      switchItem.appendChild(indicator);
+      container.appendChild(switchItem);
+
+      updateIndicatorDisplay(i, 1, indicator);
+    }
+  }
+
+  function updateIndicatorDisplay(index, value, element) {
+    if (value === 2) {
+      element.textContent = '▲ RADIOACTIFS';
+      element.style.color = '#ffaa66';
+    } else if (value === 1) {
+      element.textContent = '⚪';
+      element.style.color = '#b3ff7a';
+    } else {
+      element.textContent = '▼ STABLE';
+      element.style.color = '#66aaff';
+    }
+  }
+
+  // Création des 5 zones de saisie dans le footer
+  function createCodeInputs() {
+    const container = document.getElementById('combinationContainer');
+    container.innerHTML = '';
+
+    for (let i = 0; i < 5; i++) {
+      const codeItem = document.createElement('div');
+      codeItem.className = 'code-item';
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = 0;
+      input.max = 9;
+      input.value = codeValues[i];
+      input.className = 'code-input';
+      input.style.borderColor = colorCodes[colors[i]];
+      input.style.backgroundColor = '#0a1307';
+      input.style.color = colorCodes[colors[i]];
+
+      const buttonGroup = document.createElement('div');
+      buttonGroup.className = 'button-group-code';
+
+      const upBtn = document.createElement('button');
+      upBtn.textContent = '▲';
+      upBtn.className = 'code-btn';
+      upBtn.style.borderColor = colorCodes[colors[i]];
+
+      const downBtn = document.createElement('button');
+      downBtn.textContent = '▼';
+      downBtn.className = 'code-btn';
+      downBtn.style.borderColor = colorCodes[colors[i]];
+
+      // Événements pour les boutons
+      upBtn.addEventListener('click', (function(index, inputElement) {
+        return function() {
+          let newValue = codeValues[index] + 1;
+          if (newValue <= 9) {
+            codeValues[index] = newValue;
+            inputElement.value = newValue;
+            checkWinningCombination();
+          }
+        };
+      })(i, input));
+
+      downBtn.addEventListener('click', (function(index, inputElement) {
+        return function() {
+          let newValue = codeValues[index] - 1;
+          if (newValue >= 0) {
+            codeValues[index] = newValue;
+            inputElement.value = newValue;
+            checkWinningCombination();
+          }
+        };
+      })(i, input));
+
+      // Événement pour la saisie manuelle
+      input.addEventListener('change', (function(index) {
+        return function(e) {
+          let val = parseInt(e.target.value);
+          if (isNaN(val)) val = 0;
+          if (val < 0) val = 0;
+          if (val > 9) val = 9;
+          codeValues[index] = val;
+          e.target.value = val;
+          checkWinningCombination();
+        };
+      })(i));
+
+      buttonGroup.appendChild(upBtn);
+      buttonGroup.appendChild(downBtn);
+      codeItem.appendChild(input);
+      codeItem.appendChild(buttonGroup);
+      container.appendChild(codeItem);
+    }
+  }
+
+  // Vérifier si la combinaison gagnante est atteinte
+  function checkWinningCombination() {
+    let isWinner = true;
+    for (let i = 0; i < 5; i++) {
+      if (codeValues[i] !== winningCombination[i]) {
+        isWinner = false;
+        break;
+      }
+    }
+
+    if (isWinner) {
+      // Ouvrir la page atelier_11_id_v.html dans un nouvel onglet
+      const newTab = window.open('atelier_11_id_v.html', '_blank');
+      if (!newTab) {
+        // Fallback si le popup est bloqué
+        window.location.href = 'atelier_11_id_v.html';
+      }
+    }
+  }
+
+  // Vérifier la calibration
+  function checkCalibration() {
+    let isValid = true;
+    for (let i = 0; i < 6; i++) {
+      const expected = correctSequence[i];
+      const current = currentPositions[i];
+      if (current !== expected) {
+        isValid = false;
+        break;
+      }
+    }
+
+    isCalibrationValid = isValid;
+
+    if (isCalibrationValid) {
+      comboStatusDiv.innerHTML = '✅ CALIBRATION VALIDÉE ✅';
+      comboStatusDiv.classList.add('valid');
+      analyzeBtn.disabled = false;
+      analyzeBtn.classList.remove('locked');
+      analyzeBtn.innerHTML = 'ANALYSE';
+      audioStatusDiv.innerHTML = '📡 calibration OK · prêt pour analyse';
+    } else {
+      comboStatusDiv.innerHTML = '🔒 CALIBRATION EN COURS 🔒';
+      comboStatusDiv.classList.remove('valid');
+      analyzeBtn.disabled = true;
+      analyzeBtn.classList.add('locked');
+      analyzeBtn.innerHTML = 'ANALYSE';
+      audioStatusDiv.innerHTML = '📡 calibration incomplète · réglez Ac/Au/Rn/Si/Na/Po';
+    }
+  }
+
+  function resizeCanvas() {
+    const container = canvas.parentElement;
+    const computedWidth = container.clientWidth - 4;
+    const targetWidth = Math.min(600, computedWidth);
+    const targetHeight = (targetWidth * 150) / 600;
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+  }
+
+  function drawIdleWaveform() {
+    if (!ctx || canvas.width === 0) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = '#b1ff6a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const midY = h / 2;
+    for (let x = 0; x < w; x++) {
+      const noise = Math.sin(x * 0.05) * 2 + Math.sin(x * 0.23) * 1.5;
+      let y = midY + (Math.sin(x * 0.08) * 5) + noise;
+      y = Math.min(h - 4, Math.max(4, y));
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle = '#3b7344';
+    ctx.lineWidth = 0.5;
+    for (let i = 1; i <= 3; i++) {
+      const y = (h / 4) * i;
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+
+  function drawFromAnalyser() {
+    if (!isPlaying || !analyserNode || !ctx || canvas.width === 0) {
+      drawIdleWaveform();
+      return;
+    }
+    const bufferLength = analyserNode.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    analyserNode.getByteTimeDomainData(dataArray);
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.beginPath();
+    ctx.strokeStyle = '#e6ff9e';
+    ctx.lineWidth = 2.5;
+    const step = w / bufferLength;
+    for (let i = 0; i < bufferLength; i++) {
+      const v = (dataArray[i] / 128.0) - 1.0;
+      const y = (v * (h * 0.4)) + (h / 2);
+      const x = i * step;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle = '#c4ff7a';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < bufferLength; i += 5) {
+      const v = (dataArray[i] / 128.0) - 1.0;
+      const y = (v * (h * 0.45)) + (h / 2);
+      ctx.moveTo(i * step, y);
+      ctx.lineTo(i * step + 2, y - 1);
+    }
+    ctx.stroke();
+  }
+
+  function startAnimation() {
+    if (animationId) cancelAnimationFrame(animationId);
+    function animate() {
+      if (isPlaying && analyserNode) drawFromAnalyser();
+      else drawIdleWaveform();
+      animationId = requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  function hideSafetyElements() {
+    safetyMsg.classList.remove('visible');
+    elementsTable.classList.remove('visible');
+    footerCombination.classList.remove('visible');
+  }
+
+  function scheduleSafetyAndTable() {
+    if (safetyTimeoutId) clearTimeout(safetyTimeoutId);
+    if (tableTimeoutId) clearTimeout(tableTimeoutId);
+    safetyTimeoutId = setTimeout(() => safetyMsg.classList.add('visible'), 250);
+    tableTimeoutId = setTimeout(() => {
+      elementsTable.classList.add('visible');
+      footerCombination.classList.add('visible');
+    }, 250);
+  }
+
+  function scrollToBottom() {
+    setTimeout(() => {
+      const target = document.getElementById('footerCombination');
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    }, 50);
+  }
+
+  async function stopEverything() {
+    if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+    if (safetyTimeoutId) { clearTimeout(safetyTimeoutId); safetyTimeoutId = null; }
+    if (tableTimeoutId) { clearTimeout(tableTimeoutId); tableTimeoutId = null; }
+    if (currentSource) { try { currentSource.stop(); } catch(e) {} currentSource = null; }
+    if (audioContext) { try { await audioContext.close(); } catch(e) {} audioContext = null; }
+    analyserNode = null;
+    isPlaying = false;
+    isLoading = false;
+    radiationMsgSpan.classList.add('hidden-message');
+    radiationMsgSpan.classList.remove('visible-message');
+    statusLed.classList.remove('active');
+    hideSafetyElements();
+    audioStatusDiv.innerHTML = isCalibrationValid ? '⏹️ prêt - calibration OK' : '⏹️ arrêté - calibration requise';
+    if (isCalibrationValid) analyzeBtn.disabled = false;
+    else analyzeBtn.disabled = true;
+    stopBtn.disabled = false;
+  }
+
+  async function cleanup() {
+    if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+    if (safetyTimeoutId) { clearTimeout(safetyTimeoutId); safetyTimeoutId = null; }
+    if (tableTimeoutId) { clearTimeout(tableTimeoutId); tableTimeoutId = null; }
+    if (currentSource) { try { currentSource.stop(); } catch(e) {} currentSource = null; }
+    if (audioContext) { await audioContext.close(); audioContext = null; }
+    analyserNode = null;
+    isPlaying = false;
+    hideSafetyElements();
+  }
+
+  async function loadAndPlayMp3() {
+    const response = await fetch('../Sons/geiger_001.mp3');
+    if (!response.ok) throw new Error(`Fichier introuvable (HTTP ${response.status})`);
+    const arrayBuffer = await response.arrayBuffer();
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    currentBuffer = await audioContext.decodeAudioData(arrayBuffer);
+    analyserNode = audioContext.createAnalyser();
+    analyserNode.fftSize = 256;
+    analyserNode.smoothingTimeConstant = 0.3;
+    currentSource = audioContext.createBufferSource();
+    currentSource.buffer = currentBuffer;
+    currentSource.connect(analyserNode);
+    analyserNode.connect(audioContext.destination);
+    await audioContext.resume();
+    currentSource.start();
+    isPlaying = true;
+    currentSource.onended = () => {
+      isPlaying = false;
+      audioStatusDiv.innerHTML = '· analyse terminée ·';
+      statusLed.classList.remove('active');
+    };
+    return true;
+  }
+
+  async function launchAnalysis() {
+    if (analyzeBtn.disabled || isLoading || !isCalibrationValid) return;
+    analyzeBtn.disabled = true;
+    stopBtn.disabled = false;
+    isLoading = true;
+    audioStatusDiv.innerHTML = 'chargement du fichier Geiger...';
+    await cleanup();
+    radiationMsgSpan.classList.add('hidden-message');
+    radiationMsgSpan.classList.remove('visible-message');
+    statusLed.classList.remove('active');
+    try {
+      await loadAndPlayMp3();
+      audioStatusDiv.innerHTML = 'analyse en cours · radiations détectées';
+      timeoutId = setTimeout(() => {
+        radiationMsgSpan.classList.remove('hidden-message');
+        radiationMsgSpan.classList.add('visible-message');
+        statusLed.classList.add('active');
+        audioStatusDiv.innerHTML = '⚠️ RADIATIONS DÉTECTÉES ⚠️';
+        scheduleSafetyAndTable();
+        scrollToBottom();
+      }, 100);
+    } catch (error) {
+      console.error('Erreur:', error);
+      audioStatusDiv.innerHTML = '❌ ERREUR fichier MP3';
+      timeoutId = setTimeout(() => {
+        radiationMsgSpan.classList.remove('hidden-message');
+        radiationMsgSpan.classList.add('visible-message');
+        statusLed.classList.add('active');
+        scheduleSafetyAndTable();
+        scrollToBottom();
+      }, 100);
+    }
+    isLoading = false;
+    setTimeout(() => {
+      if (!isPlaying && isCalibrationValid) analyzeBtn.disabled = false;
+      else if (!isPlaying && !isCalibrationValid) analyzeBtn.disabled = true;
+    }, 3000);
+  }
+
+  async function testMp3Exists() {
+    try {
+      const response = await fetch('../Sons/geiger_001.mp3', { method: 'HEAD' });
+      if (response.ok && isCalibrationValid) audioStatusDiv.innerHTML = '✅ prêt - calibration OK';
+      else if (response.ok && !isCalibrationValid) audioStatusDiv.innerHTML = '⚠️ calibration requise (Ac/Au/Rn/Si/Na/Po)';
+      else audioStatusDiv.innerHTML = '⚠️ fichier non trouvé';
+    } catch(e) { audioStatusDiv.innerHTML = '⚠️ fichier inaccessible'; }
+  }
+
+  function init() {
+    createSwitches();
+    createCodeInputs();
+    resizeCanvas();
+    drawIdleWaveform();
+    startAnimation();
+    window.addEventListener('resize', () => { resizeCanvas(); if (!isPlaying) drawIdleWaveform(); });
+    analyzeBtn.addEventListener('click', (e) => { e.preventDefault(); if (isCalibrationValid) launchAnalysis(); });
+    stopBtn.addEventListener('click', (e) => { e.preventDefault(); stopEverything(); });
+    stopBtn.disabled = false;
+    setTimeout(testMp3Exists, 500);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

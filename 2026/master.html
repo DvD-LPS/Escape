@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Game Master - Contrôle des Ateliers Créatifs</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+      font-family: 'Segoe UI', 'Poppins', 'Orbitron', 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .gm-dashboard {
+      max-width: 1400px;
+      width: 100%;
+      background: rgba(10, 20, 30, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 3rem;
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(0, 255, 255, 0.1) inset, 0 0 20px rgba(0, 180, 255, 0.3);
+      padding: 2rem 1.8rem;
+      transition: all 0.3s ease;
+    }
+
+    .gm-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .gm-header h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #c0f2ff, #4affd0, #00b4ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 12px rgba(0, 200, 255, 0.5);
+      text-transform: uppercase;
+      font-family: 'Orbitron', monospace;
+    }
+
+    .gm-header .sub {
+      color: #8cb3d9;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      border-top: 1px dashed rgba(0, 255, 255, 0.4);
+      display: inline-block;
+      padding-top: 0.5rem;
+      letter-spacing: 2px;
+    }
+
+    .info-panel {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: rgba(0, 20, 30, 0.6);
+      border-radius: 2rem;
+      padding: 0.8rem 1.5rem;
+      margin-bottom: 2.2rem;
+      border: 1px solid #2c5f6e;
+    }
+
+    .gm-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #07161f;
+      padding: 0.4rem 1rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      color: #89e2ff;
+      font-size: 0.9rem;
+      box-shadow: inset 0 0 3px #00e0ff40, 0 2px 5px #00000030;
+    }
+
+    .gm-badge i {
+      font-style: normal;
+      font-size: 1.2rem;
+    }
+
+    .clock {
+      font-family: 'Courier New', monospace;
+      letter-spacing: 2px;
+      background: #010a0f;
+      padding: 0.3rem 1rem;
+      border-radius: 2rem;
+      border-left: 2px solid cyan;
+    }
+
+    .atelier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0 1rem;
+    }
+
+    .gm-card {
+      background: linear-gradient(145deg, #101c24, #071117);
+      border-radius: 1.8rem;
+      transition: transform 0.2s ease, box-shadow 0.2s;
+      border: 1px solid rgba(0, 210, 230, 0.4);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      backdrop-filter: blur(2px);
+    }
+
+    .gm-card:hover {
+      transform: translateY(-6px);
+      border-color: #2effe6;
+      box-shadow: 0 15px 25px -8px black, 0 0 12px rgba(0, 255, 230, 0.6);
+    }
+
+    .card-header {
+      background: #0f212e;
+      padding: 0.8rem 1rem;
+      font-weight: bold;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #1fbbbb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header .atelier-num {
+      background: #00ccdd30;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 40px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #0ff;
+      text-shadow: 0 0 3px cyan;
+    }
+
+    .card-header span:last-child {
+      flex: 1;
+      font-weight: 600;
+      color: #d4f1ff;
+    }
+
+    .card-body {
+      padding: 1rem 1rem 1.2rem;
+    }
+
+    .btn-gm {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      background: linear-gradient(90deg, #1f3e48, #0b2936);
+      border: none;
+      padding: 12px 0;
+      font-size: 1rem;
+      font-weight: bold;
+      font-family: 'Segoe UI', monospace;
+      color: #dbf9ff;
+      border-radius: 3rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      border: 1px solid #2a9d8f50;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-gm:hover {
+      background: linear-gradient(90deg, #2f6b7c, #0e4355);
+      color: white;
+      box-shadow: 0 0 12px cyan;
+      border-color: #0ff;
+      transform: scale(0.98);
+    }
+
+    .btn-gm:active {
+      transform: scale(0.96);
+    }
+
+    .gm-footer {
+      margin-top: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 10, 15, 0.7);
+      border-radius: 2rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #34b7a1;
+    }
+
+    .current-link-preview {
+      font-size: 0.85rem;
+      background: #021016;
+      padding: 0.6rem 1rem;
+      border-radius: 2rem;
+      color: #76e4ff;
+      word-break: break-all;
+      font-family: monospace;
+      max-width: 70%;
+    }
+
+    .reset-all {
+      background: #3a2c2c80;
+      border: 1px solid #ff826e;
+      color: #ffb7a8;
+      padding: 0.5rem 1.3rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(4px);
+    }
+
+    .reset-all:hover {
+      background: #631e1e80;
+      color: #ffc8bb;
+      border-color: #ff5e3a;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f212ee6;
+      backdrop-filter: blur(12px);
+      color: #c1ffff;
+      padding: 0.6rem 1.8rem;
+      border-radius: 60px;
+      font-weight: bold;
+      font-family: monospace;
+      border-left: 5px solid cyan;
+      border-right: 5px solid cyan;
+      z-index: 999;
+      transition: 0.2s;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 1rem;
+      }
+      .gm-dashboard {
+        padding: 1.2rem;
+      }
+      .gm-header h1 {
+        font-size: 2rem;
+      }
+      .info-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .current-link-preview {
+        max-width: 100%;
+        font-size: 0.7rem;
+      }
+    }
+
+    @keyframes pulse-border {
+      0% { border-color: rgba(0, 255, 255, 0.3); }
+      100% { border-color: rgba(0, 255, 255, 0.9); }
+    }
+
+    /* --- STYLES DE LA POPUP --- */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .popup-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .popup-window {
+      background: #0a121c;
+      border-radius: 2rem;
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 180, 255, 0.2);
+      width: 92%;
+      max-width: 1200px;
+      height: 90vh;
+      max-height: 800px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+
+    .popup-overlay.active .popup-window {
+      transform: scale(1);
+    }
+
+    /* --- BOUTON LIQUID GLASS --- */
+    .popup-close-btn {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+        0 0 20px rgba(0, 200, 255, 0.15);
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.6rem;
+      font-weight: 300;
+      line-height: 1;
+      font-family: 'Segoe UI', sans-serif;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      padding: 0;
+    }
+
+    /* Effet liquid glass au survol */
+    .popup-close-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 0 30px rgba(0, 200, 255, 0.3),
+        0 0 60px rgba(0, 200, 255, 0.1);
+      transform: scale(1.08);
+      color: #ffffff;
+    }
+
+    .popup-close-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Animation de brillance "liquid" */
+    .popup-close-btn::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(0, 255, 255, 0.15) 60deg,
+        transparent 120deg,
+        rgba(100, 200, 255, 0.1) 180deg,
+        transparent 240deg,
+        rgba(0, 255, 200, 0.15) 300deg,
+        transparent 360deg
+      );
+      z-index: -1;
+      animation: liquidSpin 6s linear infinite;
+      opacity: 0.6;
+      filter: blur(2px);
+    }
+
+    @keyframes liquidSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Effet de reflet mobile sur le bouton */
+    .popup-close-btn::after {
+      content: '';
+      position: absolute;
+      top: 8%;
+      left: 15%;
+      width: 30%;
+      height: 20%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .popup-close-btn:hover::after {
+      top: 5%;
+      left: 12%;
+      width: 35%;
+      height: 25%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
+    }
+
+    .popup-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #03060c;
+      border-radius: 0 0 2rem 2rem;
+    }
+
+    @media (max-width: 760px) {
+      .popup-window {
+        width: 98%;
+        height: 94vh;
+        max-height: none;
+        border-radius: 1.5rem;
+      }
+      .popup-close-btn {
+        top: 14px;
+        right: 16px;
+        width: 42px;
+        height: 42px;
+        font-size: 1.4rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .popup-window {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        max-height: none;
+      }
+      .popup-close-btn {
+        top: 12px;
+        right: 12px;
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="gm-dashboard">
+  <div class="gm-header">
+    <h1>GAME MASTER</h1>
+    <div class="sub">◆ INDICES ◆</div>
+  </div>
+
+  <div class="info-panel">
+    <div class="gm-badge clock">MODE : MAÎTRE DU JEU</div>
+    <div class="gm-badge clock">11 ateliers</div>
+    <div class="gm-badge clock" id="liveClock">--:--:--</div>
+  </div>
+
+  <div class="atelier-grid" id="atelierGrid"></div>
+
+  <div class="gm-footer">
+    <div class="current-link-preview" id="previewLink">
+      Aucune sélection — cliquez sur un atelier
+    </div>
+    <button class="reset-all" id="resetHintBtn">⟳ RÉINITIALISER L'AFFICHAGE</button>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-window">
+    <button class="popup-close-btn" id="popupCloseBtn" aria-label="Fermer">✕</button>
+    <iframe class="popup-iframe" id="popupIframe" src="about:blank" title="Indice atelier"></iframe>
+  </div>
+</div>
+
+<script>
+  const BASE_URL = "https://atelier-creart.fr/2026/Indices/";
+  const TOTAL_ATELIERS = 11;
+  const ateliers = [];
+
+  for (let i = 1; i <= TOTAL_ATELIERS; i++) {
+    const numero = i < 10 ? `0${i}` : `${i}`;
+    const url = `${BASE_URL}atelier_${numero}_id.html`;
+    let nomAtelier = "";
+    if (i === 1) nomAtelier = "R V B";
+    else if (i === 2) nomAtelier = "4 leviers";
+    else if (i === 3) nomAtelier = "Main chaude";
+    else if (i === 4) nomAtelier = "Engrenages";
+    else if (i === 5) nomAtelier = "Black Jack";
+    else if (i === 6) nomAtelier = "Roues";
+    else if (i === 7) nomAtelier = "Morse Croco";
+    else if (i === 8) nomAtelier = "Le bon cap";
+    else if (i === 9) nomAtelier = "Arcade";
+    else if (i === 10) nomAtelier = "4 totems";
+    else nomAtelier = "Atomique";
+
+    ateliers.push({
+      id: i,
+      numeroFormate: numero,
+      url: url,
+      nom: nomAtelier
+    });
+  }
+
+  const gridContainer = document.getElementById('atelierGrid');
+  const previewSpan = document.getElementById('previewLink');
+  const resetBtn = document.getElementById('resetHintBtn');
+  const popupOverlay = document.getElementById('popupOverlay');
+  const popupIframe = document.getElementById('popupIframe');
+  const popupCloseBtn = document.getElementById('popupCloseBtn');
+
+  function showToastMessage(message, duration = 2000) {
+    let existingToast = document.querySelector('.toast-msg');
+    if(existingToast) existingToast.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg';
+    toast.innerText = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      if(toast && toast.parentNode) toast.remove();
+    }, duration);
+  }
+
+  function openPopup(url, atelierId, atelierNom) {
+    previewSpan.innerHTML = `DERNIÈRE NAVIGATION : [Atelier ${atelierId < 10 ? '0'+atelierId : atelierId}] ${atelierNom} → ${url}`;
+    popupIframe.src = url;
+    popupOverlay.classList.add('active');
+    showToastMessage(`GAME MASTER : Atelier ${atelierId < 10 ? '0'+atelierId : atelierId} — ${atelierNom}`, 1800);
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePopup() {
+    popupOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      if (!popupOverlay.classList.contains('active')) {
+        popupIframe.src = 'about:blank';
+      }
+    }, 300);
+  }
+
+  popupCloseBtn.addEventListener('click', closePopup);
+
+  popupOverlay.addEventListener('click', (e) => {
+    if (e.target === popupOverlay) {
+      closePopup();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && popupOverlay.classList.contains('active')) {
+      closePopup();
+    }
+  });
+
+  function navigateToAtelier(url, atelierId, atelierNom) {
+    if (!url) return;
+    openPopup(url, atelierId, atelierNom);
+  }
+
+  function buildAtelierCards() {
+    gridContainer.innerHTML = '';
+    ateliers.forEach(atelier => {
+      const card = document.createElement('div');
+      card.className = 'gm-card';
+
+      const cardHeader = document.createElement('div');
+      cardHeader.className = 'card-header';
+
+      const numSpan = document.createElement('div');
+      numSpan.className = 'atelier-num';
+      numSpan.innerText = atelier.numeroFormate;
+
+      const titleSpan = document.createElement('span');
+      titleSpan.innerText = atelier.nom;
+
+      cardHeader.appendChild(numSpan);
+      cardHeader.appendChild(titleSpan);
+
+      const cardBody = document.createElement('div');
+      cardBody.className = 'card-body';
+
+      const btn = document.createElement('button');
+      btn.className = 'btn-gm';
+      btn.innerHTML = `Indice ${atelier.numeroFormate}`;
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigateToAtelier(atelier.url, atelier.id, atelier.nom);
+      });
+
+      cardBody.appendChild(btn);
+      card.appendChild(cardHeader);
+      card.appendChild(cardBody);
+      gridContainer.appendChild(card);
+    });
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const heures = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const secondes = String(now.getSeconds()).padStart(2, '0');
+    const clockElement = document.getElementById('liveClock');
+    if (clockElement) {
+      clockElement.innerHTML = `${heures}:${minutes}:${secondes}`;
+    }
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  resetBtn.addEventListener('click', () => {
+    previewSpan.innerHTML = 'Aucune sélection — cliquez sur un atelier (réinitialisé)';
+    showToastMessage('Console réinitialisée - prêt pour une nouvelle session', 1500);
+    if (popupOverlay.classList.contains('active')) {
+      closePopup();
+    }
+    const dashboard = document.querySelector('.gm-dashboard');
+    if(dashboard) {
+      dashboard.style.transition = '0.1s';
+      dashboard.style.boxShadow = '0 0 0 2px cyan, 0 20px 40px black';
+      setTimeout(() => {
+        dashboard.style.boxShadow = '';
+      }, 300);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'r' && (e.ctrlKey || e.metaKey)) {
+      if (e.shiftKey) {
+        e.preventDefault();
+        resetBtn.click();
+        showToastMessage('Raccourci Master : réinitialisation effectuée', 1200);
+      }
+    } else if (e.key === 'F1') {
+      e.preventDefault();
+      showToastMessage('AIDE : Cliquez sur n\'importe quel atelier pour ouvrir le contenu interactif.', 3000);
+    }
+  });
+
+  window.addEventListener('load', () => {
+    buildAtelierCards();
+    setTimeout(() => {
+      showToastMessage('Interface GAME MASTER active — 11 ateliers prêts', 2500);
+    }, 200);
+    previewSpan.innerHTML = 'Cliquez sur un atelier pour lancer la session (fenêtre popup)';
+  });
+</script>
+</body>
+</html>
